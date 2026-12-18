@@ -99,14 +99,14 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 
 .card-letter{gap:1.2vh}
 .letter-big{
-  font-size:min(40vw,170px);font-weight:900;line-height:1;
+  font-size:min(45vw,210px);font-weight:900;line-height:1;
   background:linear-gradient(145deg,#5b6cff,#9a5bff);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .letter-row{display:flex;align-items:center;gap:4vw}
-.letter-row .emoji{font-size:min(17vw,74px)}
+.letter-row .emoji{font-size:min(20vw,86px)}
 .letter-words{display:flex;flex-direction:column;align-items:flex-start;gap:.4vh}
-.letter-words .word{font-size:min(8vw,34px)}
+.letter-words .word{font-size:min(9vw,38px)}
 
 /* ---------- NAV ---------- */
 .nav{
