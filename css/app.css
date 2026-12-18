@@ -52,7 +52,7 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 }
 .tile:active{transform:scale(.97)}
 .t-emoji{font-size:min(11vw,52px);line-height:1}
-.t-en{font-size:min(5.6vw,24px);font-weight:800;display:block}
+.t-en{font-size:min(5.6vw,24px);font-weight:800;display:block;white-space:nowrap}
 .t-ar{font-size:min(4vw,17px);color:var(--muted);display:block}
 .tile .t-en,.tile .t-ar{margin-right:auto}
 .t-letters{border-right:8px solid #5b6cff}
@@ -213,7 +213,7 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
   font-family:inherit;-webkit-user-select:text;user-select:text}
 .type-input::placeholder{color:#b9bfd4;font-weight:600}
 .say-btn{width:76px;border-radius:22px;background:linear-gradient(145deg,#5b6cff,#9a5bff);color:#fff;
-  font-size:30px;box-shadow:0 8px 20px rgba(91,108,255,.3)}
+  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(91,108,255,.3)}
 .say-btn:active{transform:scale(.95)}
 .type-msg{margin:0;min-height:1.2em;text-align:center;font-size:min(3.8vw,15px);color:#6b7390}
 .recent{display:flex;flex-wrap:wrap;gap:2.5vw;align-content:flex-start;overflow-y:auto}
