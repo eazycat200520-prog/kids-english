@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>English for Kids</title>
+<meta name="theme-color" content="#5b6cff">
+<meta name="description" content="Letters, first words and simple phrases for young children.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="English Kids">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<section class="screen active home" id="screen-home">
+  <div class="home-inner">
+    <div class="logo" aria-hidden="true">ABC</div>
+    <h1>English for Kids</h1>
+    <p class="ar-sub">إنجليزي للأطفال</p>
+
+    <div class="home-tiles">
+      <button class="tile t-letters" data-go="letters">
+        <span class="t-emoji">🔤</span>
+        <span class="t-en">Letters</span>
+        <span class="t-ar">الحروف</span>
+      </button>
+      <button class="tile t-words" data-go="themes">
+        <span class="t-emoji">🧸</span>
+        <span class="t-en">Words</span>
+        <span class="t-ar">الكلمات</span>
+      </button>
+      <button class="tile t-phrases" data-go="phrases">
+        <span class="t-emoji">💬</span>
+        <span class="t-en">Phrases</span>
+        <span class="t-ar">جُمل قصيرة</span>
+      </button>
+    </div>
+
+    <button class="help-btn" id="help-open" aria-label="help for parents">؟</button>
+  </div>
+</section>
+
+<!-- ===== LETTERS ===== -->
+<section class="screen" id="screen-letters">
+  <header class="bar">
+    <button class="back" data-go="home" aria-label="back">‹</button>
+    <span class="bar-title">Letters <small>الحروف</small></span>
+    <button class="grid-btn" data-go="lettersGrid" aria-label="all letters">☰</button>
+  </header>
+
+  <main class="stage">
+    <button class="card card-letter" id="letter-card">
+      <span class="letter-big" id="letter-big">A</span>
+      <span class="letter-row">
+        <span class="emoji" id="letter-emoji">🍎</span>
+        <span class="letter-words">
+          <span class="word" id="letter-word">Apple</span>
+          <span class="ar" id="letter-ar">تفاحة</span>
+        </span>
+      </span>
+      <span class="tap-hint">👆</span>
+    </button>
+  </main>
+
+  <footer class="nav">
+    <button class="round" id="letter-prev" aria-label="previous">‹</button>
+    <span class="counter" id="letter-counter">1 / 26</span>
+    <button class="round" id="letter-next" aria-label="next">›</button>
+  </footer>
+</section>
+
+<!-- ===== LETTER GRID ===== -->
+<section class="screen" id="screen-lettersGrid">
+  <header class="bar">
+    <button class="back" data-go="letters" aria-label="back">‹</button>
+    <span class="bar-title">Letters <small>الحروف</small></span>
+    <span class="bar-pad"></span>
+  </header>
+  <main class="grid-wrap">
+    <div class="letter-grid" id="letter-grid"></div>
+  </main>
+</section>
+
+<!-- ===== THEMES ===== -->
+<section class="screen" id="screen-themes">
+  <header class="bar">
+    <button class="back" data-go="home" aria-label="back">‹</button>
+    <span class="bar-title">Words <small>الكلمات</small></span>
+    <span class="bar-pad"></span>
+  </header>
+  <main class="theme-wrap">
+    <div class="theme-grid" id="theme-grid"></div>
+  </main>
+</section>
+
+<!-- ===== WORDS ===== -->
+<section class="screen" id="screen-words">
+  <header class="bar">
+    <button class="back" data-go="themes" aria-label="back">‹</button>
+    <span class="bar-title" id="word-theme-title">Family</span>
+    <button class="grid-btn" id="word-grid-btn" aria-label="all words">☰</button>
+  </header>
+
+  <main class="stage">
+    <button class="card" id="word-card">
+      <span class="emoji" id="word-emoji">👩</span>
+      <span class="word" id="word-text">Mom</span>
+      <span class="ar" id="word-ar">ماما</span>
+      <span class="tap-hint">👆</span>
+    </button>
+  </main>
+
+  <footer class="nav">
+    <button class="round" id="word-prev" aria-label="previous">‹</button>
+    <span class="counter" id="word-counter">1 / 7</span>
+    <button class="round" id="word-next" aria-label="next">›</button>
+  </footer>
+</section>
+
+<!-- ===== WORD GRID (all words of a theme) ===== -->
+<section class="screen" id="screen-wordGrid">
+  <header class="bar">
+    <button class="back" data-go="words" aria-label="back">‹</button>
+    <span class="bar-title" id="wordgrid-title">Family</span>
+    <span class="bar-pad"></span>
+  </header>
+  <main class="grid-wrap">
+    <div class="word-grid" id="word-grid"></div>
+  </main>
+</section>
+
+<!-- ===== PHRASES ===== -->
+<section class="screen" id="screen-phrases">
+  <header class="bar">
+    <button class="back" data-go="home" aria-label="back">‹</button>
+    <span class="bar-title">Phrases <small>جُمل</small></span>
+    <span class="bar-pad"></span>
+  </header>
+
+  <main class="stage">
+    <button class="card" id="phrase-card">
+      <span class="emoji" id="phrase-emoji">☀️</span>
+      <span class="word phrase-text" id="phrase-text">Good morning</span>
+      <span class="ar" id="phrase-ar">صباح الخير</span>
+      <span class="tap-hint">👆</span>
+    </button>
+  </main>
+
+  <footer class="nav">
+    <button class="round" id="phrase-prev" aria-label="previous">‹</button>
+    <span class="counter" id="phrase-counter">1 / 18</span>
+    <button class="round" id="phrase-next" aria-label="next">›</button>
+  </footer>
+</section>
+
+<!-- ===== HELP FOR PARENTS ===== -->
+<section class="screen" id="screen-help">
+  <header class="bar">
+    <button class="back" data-go="home" aria-label="back">‹</button>
+    <span class="bar-title">مساعدة</span>
+    <span class="bar-pad"></span>
+  </header>
+  <main class="help-wrap">
+    <div class="help-box">
+      <p>التطبيق ده للحروف والكلمات الأولى بالإنجليزي، من الحضانة لأولى ابتدائي.</p>
+      <ul>
+        <li>الطفل بيدوس على الكارت أو الصورة، والكلمة بتتنطق بصوت إنجليزي.</li>
+        <li>الأسهم الكبيرة اللي تحت بتنقل بين الكروت.</li>
+        <li>الصوت جاي من الموبايل نفسه، فلو مفيش صوت اتأكد إن الموبايل مش على وضع الصامت.</li>
+        <li>بيشتغل من غير نت بعد أول فتح.</li>
+        <li>تثبيته على الشاشة الرئيسية: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».</li>
+        <li>مفيش تسجيل ولا إعلانات ولا تتبع.</li>
+      </ul>
+      <p id="speech-status" class="speech-status"></p>
+    </div>
+  </main>
+</section>
+
+<script src="./js/data.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
