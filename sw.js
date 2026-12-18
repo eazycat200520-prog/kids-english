@@ -1,11 +1,11 @@
-/* Offline cache. Bump CACHE when any file changes. */
-var CACHE = 'kids-english-v4';
+/* Offline cache. Bump CACHE and the ?v= numbers together when any file changes. */
+var CACHE = 'kids-english-v5';
+var V = '?v=4';
 var ASSETS = [
-  './',
-  './index.html',
-  './css/app.css',
-  './js/data.js',
-  './js/app.js',
+  './index.html' + V,
+  './css/app.css' + V,
+  './js/data.js' + V,
+  './js/app.js' + V,
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -15,8 +15,10 @@ var ASSETS = [
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
-      .then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) {
+      /* cache:'reload' skips the browser's HTTP cache, so a new version really lands */
+      return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
