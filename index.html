@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./css/app.css?v=5">
+<link rel="stylesheet" href="./css/app.css?v=6">
 </head>
 <body>
 
@@ -39,6 +39,11 @@
         <span class="t-emoji">💬</span>
         <span class="t-en">Phrases</span>
         <span class="t-ar">جُمل قصيرة</span>
+      </button>
+      <button class="tile t-type" data-go="type">
+        <span class="t-emoji">✍️</span>
+        <span class="t-en">My word</span>
+        <span class="t-ar">كلمتي — اكتب واسمع</span>
       </button>
     </div>
 
@@ -70,7 +75,7 @@
 
   <footer class="nav">
     <button class="round" id="letter-prev" aria-label="previous">‹</button>
-    <span class="counter" id="letter-counter">1 / 26</span>
+    <div class="mid"><span class="counter" id="letter-counter">1 / 26</span><span class="stars" id="stars-letters">⭐ 0</span></div>
     <button class="round" id="letter-next" aria-label="next">›</button>
   </footer>
 </section>
@@ -118,7 +123,7 @@
 
   <footer class="nav">
     <button class="round" id="word-prev" aria-label="previous">‹</button>
-    <span class="counter" id="word-counter">1 / 7</span>
+    <div class="mid"><span class="counter" id="word-counter">1 / 7</span><span class="stars" id="stars-words">⭐ 0</span></div>
     <button class="round" id="word-next" aria-label="next">›</button>
   </footer>
 </section>
@@ -154,7 +159,7 @@
 
   <footer class="nav">
     <button class="round" id="phrase-prev" aria-label="previous">‹</button>
-    <span class="counter" id="phrase-counter">1 / 18</span>
+    <div class="mid"><span class="counter" id="phrase-counter">1 / 18</span><span class="stars" id="stars-phrases">⭐ 0</span></div>
     <button class="round" id="phrase-next" aria-label="next">›</button>
   </footer>
 </section>
@@ -182,7 +187,38 @@
   </main>
 </section>
 
-<script src="./js/data.js?v=5"></script>
-<script src="./js/app.js?v=5"></script>
+<!-- ===== MY WORD: type anything and hear it ===== -->
+<section class="screen" id="screen-type">
+  <header class="bar">
+    <button class="back" data-go="home" aria-label="back">‹</button>
+    <span class="bar-title">كلمتي <small>My word</small></span>
+    <span class="bar-pad"></span>
+  </header>
+  <main class="type-wrap">
+    <p class="type-hint">اكتب أي كلمة إنجليزي واسمعها</p>
+    <div class="type-row">
+      <input id="type-input" class="type-input" type="text" inputmode="text" autocomplete="off"
+             autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"
+             placeholder="Type a word…" aria-label="word to hear">
+      <button id="type-say" class="say-btn" aria-label="hear the word">🔊</button>
+    </div>
+    <p class="type-msg" id="type-msg"></p>
+    <div class="recent" id="recent"></div>
+  </main>
+</section>
+
+<!-- ===== celebration ===== -->
+<div class="party" id="party" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="party-card">
+    <div class="party-emoji">🎉</div>
+    <div class="party-title">أحسنت!</div>
+    <div class="party-sub">Well done!</div>
+    <button class="party-btn" id="party-close">كمّل ▶</button>
+  </div>
+</div>
+
+<script src="./js/data.js?v=6"></script>
+<script src="./js/app.js?v=6"></script>
 </body>
 </html>
