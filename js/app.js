@@ -310,7 +310,8 @@
 
   function sparkle(host) {
     if (!host) return;
-    var box = host.parentNode;
+    /* draw inside the card, which is the positioned box */
+    var box = (host.closest && host.closest('.card')) || host.parentNode;
     if (!box) return;
     var r = host.getBoundingClientRect();
     var b = box.getBoundingClientRect();
