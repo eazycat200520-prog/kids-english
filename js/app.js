@@ -7,10 +7,14 @@
   var qsa = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
   /* ---------------- speech ---------------- */
+  /* Uses the browser's own speech engine. Prefers an English voice that is
+     installed on the device (localService), because those keep working with
+     no internet and fail far less often than the network voices. */
   var Speech = (function () {
     var synth = window.speechSynthesis || null;
     var voices = [];
     var primed = false;
+    var token = 0;
 
     function refresh() {
       if (!synth) return;
@@ -24,28 +28,29 @@
       }
     }
 
-    function pickVoice() {
-      if (!voices.length) refresh();
-      var preferred = ['Google US English', 'Samantha', 'Karen', 'Microsoft Aria',
-                       'Microsoft Zira', 'Google UK English Female', 'Daniel', 'Moira'];
-      var i, v;
-      for (i = 0; i < preferred.length; i++) {
-        for (var j = 0; j < voices.length; j++) {
-          if (voices[j].name && voices[j].name.indexOf(preferred[i]) !== -1) return voices[j];
-        }
-      }
-      for (i = 0; i < voices.length; i++) {
-        v = voices[i];
-        if (v.lang && /^en[-_]?/i.test(v.lang)) return v;
-      }
-      for (i = 0; i < voices.length; i++) {
-        if (voices[i].lang && /^en/i.test(voices[i].lang)) return voices[i];
-      }
-      return null;
+    function rank(v) {
+      if (!v || !v.lang || !/^en/i.test(v.lang)) return -1;
+      var s = 0;
+      if (v.localService) s += 20;                 /* works offline */
+      if (/^en[-_]US/i.test(v.lang)) s += 6;
+      else if (/^en[-_]GB/i.test(v.lang)) s += 5;
+      else s += 2;
+      var good = /Samantha|Karen|Moira|Daniel|Zira|Aria|Mark|David|English United States|English United Kingdom/i;
+      if (good.test(v.name || '')) s += 4;
+      if (/compact|novelty|whisper|bad news|bells|boing|albert|zarvox/i.test(v.name || '')) s -= 15;
+      return s;
+    }
+
+    function candidates() {
+      refresh();
+      var list = voices.slice().filter(function (v) { return rank(v) > -1; });
+      list.sort(function (a, b) { return rank(b) - rank(a); });
+      return list;
     }
 
     function supported() { return !!synth; }
-    function voiceCount() { refresh(); return voices.length; }
+    function voiceCount() { return candidates().length; }
+    function bestVoice() { return candidates()[0] || null; }
 
     /* iOS and some Android browsers need a real tap before they will speak. */
     function prime() {
@@ -59,25 +64,64 @@
       } catch (e) { /* ignore */ }
     }
 
-    function speak(text) {
-      if (!synth) return false;
-      prime();
-      try { synth.cancel(); } catch (e) {}
-      try { if (synth.paused) synth.resume(); } catch (e) {}
+    function utterance(text, voice) {
       var u = new SpeechSynthesisUtterance(text);
-      var v = pickVoice();
-      if (v) { u.voice = v; u.lang = v.lang || 'en-US'; } else { u.lang = 'en-US'; }
+      if (voice) { u.voice = voice; u.lang = voice.lang || 'en-US'; }
+      else { u.lang = 'en-US'; }
       u.rate = 0.82;
       u.pitch = 1.05;
       u.volume = 1;
-      /* a short gap after cancel() keeps Chrome from swallowing the utterance */
-      setTimeout(function () {
-        try { synth.speak(u); } catch (e) {}
-      }, 60);
+      return u;
+    }
+
+    function speak(text) {
+      if (!synth) return false;
+      prime();
+      var mine = ++token;
+      var list = candidates();
+      var tries = 0;
+
+      function attempt() {
+        if (mine !== token) return;             /* a newer tap took over */
+        var voice = tries === 0 ? list[0] : (tries === 1 ? list[1] : null);
+        var u = utterance(text, voice);
+        u.onerror = function (e) {
+          if (mine !== token) return;
+          var err = e && e.error;
+          if (err === 'interrupted' || err === 'canceled') return;
+          if (tries < 2) {
+            tries++;
+            setTimeout(attempt, 260);           /* one retry, then plain default */
+          }
+        };
+        try { synth.speak(u); } catch (e) { /* ignore */ }
+      }
+
+      function start() {
+        if (mine !== token) return;
+        setTimeout(attempt, 40);
+      }
+
+      if (synth.speaking || synth.pending) {
+        try { synth.cancel(); } catch (e) {}
+        var waits = 0;
+        (function idle() {
+          if (mine !== token) return;
+          if (synth.speaking || synth.pending) {
+            if (++waits > 12) return start();
+            setTimeout(idle, 50);
+            return;
+          }
+          start();
+        })();
+      } else {
+        try { if (synth.paused) synth.resume(); } catch (e) {}
+        start();
+      }
       return true;
     }
 
-    return { speak: speak, supported: supported, voiceCount: voiceCount, prime: prime };
+    return { speak: speak, supported: supported, voiceCount: voiceCount, bestVoice: bestVoice, prime: prime };
   })();
 
   /* ---------------- state ---------------- */
@@ -223,10 +267,11 @@
       return;
     }
     var n = Speech.voiceCount();
+    var v = Speech.bestVoice();
     if (n === 0) {
       el.textContent = 'النطق مش جاهز لسه على المتصفح ده. دوس على أي كارت وجرّب تاني.';
     } else {
-      el.textContent = 'النطق جاهز (' + n + ' صوت على المتصفح).';
+      el.textContent = 'النطق جاهز — صوت إنجليزي على الجهاز' + (v && v.localService ? ' (بيشتغل من غير نت)' : '') + '.';
     }
   }
 
