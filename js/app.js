@@ -197,7 +197,7 @@
         state.theme = i;
         state.word = 0;
         go('words');
-        setTimeout(speakWord, 120);
+        speakWord();
       });
       grid.appendChild(b);
     });
@@ -278,6 +278,9 @@
   }
 
   /* ---------------- wiring ---------------- */
+  /* iOS only lets the first utterance through a real tap, so unlock on every tap. */
+  document.addEventListener('click', function () { Speech.prime(); }, true);
+
   qsa('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       Speech.prime();
