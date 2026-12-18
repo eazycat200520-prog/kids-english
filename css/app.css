@@ -156,3 +156,72 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 .help-box ul{padding-right:18px;margin:1vh 0}
 .help-box li{margin-bottom:1vh}
 .speech-status{margin:0;font-weight:700;color:var(--accent)}
+
+/* ================= play: motion, rewards, my-word ================= */
+
+/* gentle idle float on the big picture */
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.card .emoji{animation:floaty 3.6s ease-in-out infinite}
+
+/* the picture reacts to a tap */
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.28) rotate(-4deg)}60%{transform:scale(.94) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1)!important}
+
+/* the word jumps */
+@keyframes wordpop{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+.wordpop{animation:wordpop .45s ease-out!important}
+
+/* the card slides in when it changes */
+@keyframes cardin{0%{transform:scale(.94) translateY(14px);opacity:.4}100%{transform:scale(1) translateY(0);opacity:1}}
+.card.enter{animation:cardin .32s ease-out}
+
+/* sparkles that fly out of the picture */
+.sparkle{position:absolute;font-size:22px;pointer-events:none;will-change:transform,opacity;animation:spark .75s ease-out forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
+
+/* the little star that jumps up on a milestone */
+@keyframes starup{0%{transform:translateY(0) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-120px) scale(1.4);opacity:0}}
+.star-fly{position:absolute;left:50%;bottom:16%;font-size:44px;pointer-events:none;animation:starup 1.1s ease-out forwards}
+
+.mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stars{font-size:min(3.6vw,15px);font-weight:800;color:#f59e0b}
+.stars.bump{animation:wordpop .4s ease-out}
+
+/* celebration overlay */
+.party{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  background:rgba(29,35,64,.45);backdrop-filter:blur(2px);animation:fadein .18s ease-out}
+.party[hidden]{display:none}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.party-card{position:relative;background:#fff;border-radius:32px;padding:5vh 8vw;text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);animation:cardin .3s ease-out;max-width:86vw}
+.party-emoji{font-size:min(20vw,90px);animation:pop 1.1s ease-in-out infinite}
+.party-title{font-size:min(9vw,38px);font-weight:900;margin-top:1vh}
+.party-sub{font-size:min(5vw,20px);color:#6b7390;font-weight:700;margin-bottom:2.5vh}
+.party-btn{background:linear-gradient(145deg,#5b6cff,#9a5bff);color:#fff;font-weight:800;
+  font-size:min(5vw,20px);padding:2vh 8vw;border-radius:999px;box-shadow:0 8px 20px rgba(91,108,255,.35)}
+.party-btn:active{transform:scale(.96)}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+/* my word */
+.type-wrap{flex:1;display:flex;flex-direction:column;padding:2vh 5vw calc(2vh + var(--safe-b));gap:2vh}
+.type-hint{margin:0;text-align:center;color:var(--muted);font-size:min(4.2vw,17px);font-weight:600}
+.type-row{display:flex;gap:3vw;align-items:stretch}
+.type-input{flex:1;min-width:0;border:0;border-radius:22px;background:#fff;box-shadow:var(--shadow);
+  padding:2.4vh 4vw;font-size:min(6vw,24px);font-weight:700;color:var(--ink);outline:none;
+  font-family:inherit;-webkit-user-select:text;user-select:text}
+.type-input::placeholder{color:#b9bfd4;font-weight:600}
+.say-btn{width:76px;border-radius:22px;background:linear-gradient(145deg,#5b6cff,#9a5bff);color:#fff;
+  font-size:30px;box-shadow:0 8px 20px rgba(91,108,255,.3)}
+.say-btn:active{transform:scale(.95)}
+.type-msg{margin:0;min-height:1.2em;text-align:center;font-size:min(3.8vw,15px);color:#6b7390}
+.recent{display:flex;flex-wrap:wrap;gap:2.5vw;align-content:flex-start;overflow-y:auto}
+.chip{background:#fff;box-shadow:var(--shadow);border-radius:999px;padding:1.6vh 5vw;
+  font-size:min(4.6vw,19px);font-weight:800;color:var(--ink)}
+.chip:active{transform:scale(.96)}
+
+@media (prefers-reduced-motion: reduce){
+  .card .emoji,.party-emoji{animation:none!important}
+  .card.enter,.pop,.wordpop,.sparkle,.star-fly,.confetti i{animation:none!important}
+}
