@@ -35,9 +35,11 @@
       if (/^en[-_]US/i.test(v.lang)) s += 6;
       else if (/^en[-_]GB/i.test(v.lang)) s += 5;
       else s += 2;
-      var good = /Samantha|Karen|Moira|Daniel|Zira|Aria|Mark|David|English United States|English United Kingdom/i;
-      if (good.test(v.name || '')) s += 4;
-      if (/compact|novelty|whisper|bad news|bells|boing|albert|zarvox/i.test(v.name || '')) s -= 15;
+      var name = v.name || '';
+      /* a softer, higher voice suits a children's app better than a deep male one */
+      if (/Samantha|Karen|Moira|Zira|Aria|Jenny|Michelle|Sonia|Libby|Female|English United States|English United Kingdom/i.test(name)) s += 6;
+      else if (/Daniel|Mark|David|Male|Alex|Fred|Tom/i.test(name)) s += 1;
+      if (/compact|novelty|whisper|bad news|bells|boing|albert|zarvox|bubbles|cellos/i.test(name)) s -= 20;
       return s;
     }
 
