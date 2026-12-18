@@ -1,6 +1,6 @@
 /* Offline cache. Bump CACHE and the ?v= numbers together when any file changes. */
-var CACHE = 'kids-english-v5';
-var V = '?v=4';
+var CACHE = 'kids-english-v6';
+var V = '?v=5';
 var ASSETS = [
   './index.html' + V,
   './css/app.css' + V,
