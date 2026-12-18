@@ -1,5 +1,5 @@
 /* Offline cache. Bump CACHE when any file changes. */
-var CACHE = 'kids-english-v1';
+var CACHE = 'kids-english-v2';
 var ASSETS = [
   './',
   './index.html',
