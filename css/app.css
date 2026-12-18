@@ -24,12 +24,12 @@ button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer
 .screen{
   position:absolute;inset:0;
   display:flex;flex-direction:column;
-  opacity:0;pointer-events:none;
-  transition:opacity .16s ease;
+  opacity:0;pointer-events:none;visibility:hidden;
+  transition:opacity .16s ease, visibility .16s ease;
   padding-top:var(--safe-t);
   padding-bottom:var(--safe-b);
 }
-.screen.active{opacity:1;pointer-events:auto}
+.screen.active{opacity:1;pointer-events:auto;visibility:visible}
 
 /* ---------- HOME ---------- */
 .home{background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#eef3ff 45%,#f6ecff 100%)}
