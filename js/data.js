@@ -93,7 +93,7 @@ window.DATA = {
       { w: 'Chair',   em: '🪑', ar: 'كرسي' },
       { w: 'Scissors',em: '✂️', ar: 'مقص' },
       { w: 'Ruler',   em: '📏', ar: 'مسطرة' },
-      { w: 'Teacher', em: '🧑‍🏫', ar: 'مدرسة' },
+      { w: 'Teacher', em: '🧑‍🏫', ar: 'مدرس' },
       { w: 'Clock',   em: '🕐', ar: 'ساعة' },
       { w: 'Crayons', em: '🖍️', ar: 'ألوان' }
     ]}
