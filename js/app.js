@@ -123,7 +123,14 @@
       return true;
     }
 
-    return { speak: speak, supported: supported, voiceCount: voiceCount, bestVoice: bestVoice, prime: prime };
+    /* say something after whatever is playing now, without cutting it off */
+    function enqueue(text) {
+      if (!synth) return;
+      var u = utterance(text, bestVoice());
+      try { synth.speak(u); } catch (e) {}
+    }
+
+    return { speak: speak, enqueue: enqueue, supported: supported, voiceCount: voiceCount, bestVoice: bestVoice, prime: prime };
   })();
 
   /* ---------------- state ---------------- */
@@ -137,6 +144,10 @@
   }
 
   function go(id) {
+    if (id === 'letters') progress.letters = 0;
+    if (id === 'themes' || id === 'words') progress.words = 0;
+    if (id === 'phrases') progress.phrases = 0;
+    if (id === 'type') setTimeout(function () { $('type-input').focus(); }, 120);
     if (id === 'lettersGrid') buildLetterGrid();
     if (id === 'themes') buildThemes();
     if (id === 'wordGrid') buildWordGrid();
@@ -165,6 +176,7 @@
     state.letter = (state.letter + d + n) % n;
     renderLetter();
     speakLetter();
+    if (d > 0) advance('letters', n);
   }
 
   function buildLetterGrid() {
@@ -223,6 +235,7 @@
     state.word = (state.word + d + n) % n;
     renderWord();
     speakWord();
+    if (d > 0) advance('words', n);
   }
 
   function buildWordGrid() {
@@ -259,6 +272,7 @@
     state.phrase = (state.phrase + d + n) % n;
     renderPhrase();
     speakPhrase();
+    if (d > 0) advance('phrases', n);
   }
 
   /* ---------------- help ---------------- */
@@ -277,6 +291,166 @@
     }
   }
 
+  /* ---------------- play: reactions, stars, celebration ---------------- */
+  var stars = 0;
+  var progress = { letters: 0, words: 0, phrases: 0 };
+  var partyTimer = null;
+
+  function bumpClass(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;              /* restart the animation */
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms || 700);
+  }
+
+  function vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {}
+  }
+
+  function sparkle(host) {
+    if (!host) return;
+    var box = host.parentNode;
+    if (!box) return;
+    var r = host.getBoundingClientRect();
+    var b = box.getBoundingClientRect();
+    var glyphs = ['✨', '⭐', '💫', '🌟'];
+    for (var i = 0; i < 6; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'sparkle';
+      sp.textContent = glyphs[i % glyphs.length];
+      var ang = (Math.PI * 2 * i) / 6 + Math.random();
+      var dist = 55 + Math.random() * 45;
+      sp.style.left = (r.left - b.left + r.width / 2 - 11) + 'px';
+      sp.style.top = (r.top - b.top + r.height / 2 - 11) + 'px';
+      sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+      box.appendChild(sp);
+      (function (el) { setTimeout(function () { el.remove(); }, 800); })(sp);
+    }
+  }
+
+  /* what happens when a child taps a card */
+  function react(card, emojiEl, wordEl) {
+    bumpClass(card, 'enter', 340);
+    bumpClass(emojiEl, 'pop', 600);
+    bumpClass(wordEl, 'wordpop', 480);
+    sparkle(emojiEl);
+    vibrate(12);
+  }
+
+  function updateStars() {
+    qsa('.stars').forEach(function (el) {
+      el.textContent = '⭐ ' + stars;
+      bumpClass(el, 'bump', 420);
+    });
+  }
+
+  function starFly() {
+    var host = document.querySelector('.screen.active .stage') || document.querySelector('.screen.active');
+    if (!host) return;
+    var el = document.createElement('span');
+    el.className = 'star-fly';
+    el.textContent = '⭐';
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1200);
+  }
+
+  function confetti() {
+    var box = $('confetti');
+    if (!box) return;
+    box.innerHTML = '';
+    var colors = ['#5b6cff', '#ff6fb5', '#ffd166', '#22c55e', '#ff9f43', '#9a5bff'];
+    for (var i = 0; i < 28; i++) {
+      var p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.6 + Math.random() * 1.2) + 's';
+      p.style.animationDelay = (Math.random() * 0.5) + 's';
+      p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      box.appendChild(p);
+    }
+  }
+
+  function milestone() {
+    stars += 1;
+    updateStars();
+    starFly();
+    vibrate(30);
+    Speech.enqueue('Well done!');
+  }
+
+  function celebrate() {
+    stars += 2;
+    updateStars();
+    confetti();
+    var p = $('party');
+    p.hidden = false;
+    Speech.enqueue('Great job!');
+    vibrate([20, 60, 20]);
+    if (partyTimer) clearTimeout(partyTimer);
+    partyTimer = setTimeout(closeParty, 4200);
+  }
+
+  function closeParty() {
+    var p = $('party');
+    if (!p || p.hidden) return;
+    p.hidden = true;
+    $('confetti').innerHTML = '';
+    if (partyTimer) { clearTimeout(partyTimer); partyTimer = null; }
+  }
+
+  /* count the cards a child goes through, and reward the effort */
+  function advance(kind, total) {
+    progress[kind] = (progress[kind] || 0) + 1;
+    if (progress[kind] >= total) {
+      progress[kind] = 0;
+      celebrate();
+      return;
+    }
+    if (progress[kind] % 5 === 0) milestone();
+  }
+
+  /* ---------------- my word: type anything and hear it ---------------- */
+  var recent = [];
+
+  function typeMsg(text) { $('type-msg').textContent = text || ''; }
+
+  function sayTyped() {
+    var el = $('type-input');
+    var w = (el.value || '').trim();
+    if (!w) { typeMsg('اكتب كلمة الأول ✍️'); return; }
+    if (!Speech.supported()) { typeMsg('المتصفح ده مش بيدعم النطق'); return; }
+    Speech.speak(w);
+    typeMsg('');
+    bumpClass(el, 'wordpop', 480);
+    addRecent(w);
+  }
+
+  function addRecent(w) {
+    if (!w) return;
+    recent = recent.filter(function (x) { return x.toLowerCase() !== w.toLowerCase(); });
+    recent.unshift(w);
+    recent = recent.slice(0, 10);
+    renderRecent();
+  }
+
+  function renderRecent() {
+    var box = $('recent');
+    box.innerHTML = '';
+    recent.forEach(function (w) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = w;
+      b.addEventListener('click', function () {
+        Speech.speak(w);
+        vibrate(10);
+        bumpClass(b, 'wordpop', 420);
+      });
+      box.appendChild(b);
+    });
+  }
+
   /* ---------------- wiring ---------------- */
   /* iOS only lets the first utterance through a real tap, so unlock on every tap. */
   document.addEventListener('click', function () { Speech.prime(); }, true);
@@ -288,20 +462,37 @@
     });
   });
 
-  $('letter-card').addEventListener('click', speakLetter);
+  $('letter-card').addEventListener('click', function () {
+    react($('letter-card'), $('letter-emoji'), $('letter-word'));
+    speakLetter();
+  });
   $('letter-next').addEventListener('click', function () { stepLetter(1); });
   $('letter-prev').addEventListener('click', function () { stepLetter(-1); });
 
-  $('word-card').addEventListener('click', speakWord);
+  $('word-card').addEventListener('click', function () {
+    react($('word-card'), $('word-emoji'), $('word-text'));
+    speakWord();
+  });
   $('word-next').addEventListener('click', function () { stepWord(1); });
   $('word-prev').addEventListener('click', function () { stepWord(-1); });
   $('word-grid-btn').addEventListener('click', function () { go('wordGrid'); });
 
-  $('phrase-card').addEventListener('click', speakPhrase);
+  $('phrase-card').addEventListener('click', function () {
+    react($('phrase-card'), $('phrase-emoji'), $('phrase-text'));
+    speakPhrase();
+  });
   $('phrase-next').addEventListener('click', function () { stepPhrase(1); });
   $('phrase-prev').addEventListener('click', function () { stepPhrase(-1); });
 
   $('help-open').addEventListener('click', function () { go('help'); });
+
+  /* my word */
+  $('type-say').addEventListener('click', sayTyped);
+  $('type-input').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); sayTyped(); }
+  });
+  $('party-close').addEventListener('click', closeParty);
+  $('party').addEventListener('click', function (e) { if (e.target === $('party')) closeParty(); });
 
   /* swipe between cards */
   function addSwipe(el, onLeft, onRight) {
@@ -325,6 +516,7 @@
   /* first render */
   renderLetter();
   renderPhrase();
+  updateStars();
 
   /* service worker: offline after the first visit */
   if ('serviceWorker' in navigator) {
